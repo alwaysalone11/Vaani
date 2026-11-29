@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vaani — Universal Voice-First Assistant</title>
+  <title>Vaani — Natural Voice Assistant</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -63,20 +63,14 @@
       color: var(--primary);
     }
 
-    .mode-pill {
+    .lang-select {
+      padding: 7px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--primary);
       background: var(--primary-soft);
       color: var(--primary-dark);
-      border: 2px solid var(--primary);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.88rem;
       font-weight: 800;
-      cursor: pointer;
-    }
-
-    .mode-pill.active {
-      background: var(--primary);
-      color: #ffffff;
+      font-size: 0.9rem;
     }
 
     .card {
@@ -90,15 +84,15 @@
     }
 
     .title-lg {
-      font-size: 1.4rem;
+      font-size: 1.38rem;
       font-weight: 800;
-      line-height: 1.28;
+      line-height: 1.32;
       color: var(--text);
     }
 
     .subtitle {
       font-size: 1.02rem;
-      line-height: 1.42;
+      line-height: 1.45;
       color: var(--muted);
       font-weight: 600;
     }
@@ -118,7 +112,7 @@
       border: 5px solid var(--primary-dark);
       background: var(--primary);
       color: #ffffff;
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -141,14 +135,21 @@
 
     .heard-box {
       width: 100%;
-      min-height: 52px;
+      min-height: 54px;
       background: #ffffff;
       border: 2px solid var(--border);
       border-radius: 14px;
       padding: 10px 12px;
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       font-weight: 700;
       color: var(--primary-dark);
+      text-align: center;
+    }
+
+    .voice-status {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
       text-align: center;
     }
 
@@ -164,7 +165,7 @@
       border: 2px solid var(--primary);
       background: #ffffff;
       color: var(--primary-dark);
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 800;
       text-align: left;
       cursor: pointer;
@@ -214,6 +215,18 @@
       cursor: pointer;
     }
 
+    .btn-secondary {
+      width: 100%;
+      padding: 13px;
+      border-radius: 16px;
+      border: 2px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .result-box {
       background: var(--success-bg);
       border: 3px solid var(--success);
@@ -251,103 +264,248 @@
   <main class="app">
     <header class="header">
       <div class="brand">VAANI</div>
-      <button id="handsfree-toggle" class="mode-pill active" onclick="toggleHandsFree()">
-        Hands-Free Voice: ON
-      </button>
+      <select id="lang-select" class="lang-select" aria-label="Language" onchange="onLanguageChange()">
+        <option value="te-IN">తెలుగు (Telugu)</option>
+        <option value="hi-IN">हिन्दी (Hindi)</option>
+        <option value="ta-IN">தமிழ் (Tamil)</option>
+        <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+        <option value="ml-IN">മലയാളം (Malayalam)</option>
+        <option value="mr-IN">मराठी (Marathi)</option>
+        <option value="bn-IN">বাংলা (Bengali)</option>
+        <option value="en-IN">English (India)</option>
+      </select>
     </header>
 
-    <!-- HOME VOICE SCREEN -->
+    <!-- HOME SCREEN -->
     <section id="view-home" class="card">
-      <h1 class="title-lg">Ye bhasha, ye slang ayina parvaledu — matladandi</h1>
-      <p class="subtitle">
-        Hospital, kirana, UPI/recharge, phone call, voice message, video call — anni voice thone.
+      <h1 id="home-title" class="title-lg">స్పష్టంగా మాట్లాడండి, నేను సహాయం చేస్తాను</h1>
+      <p id="home-sub" class="subtitle">
+        ఆసుపత్రి, కిరాణా, యూపీఐ రీఛార్జ్, ఫోన్ కాల్, వాయిస్ మెసేజ్, వీడియో కాల్ — అన్నీ మాటలతోనే.
       </p>
 
       <div class="mic-center">
         <button id="main-mic" class="mic-btn" onclick="listenOnce('command')">
           <span class="mic-emoji">🎙️</span>
-          <span id="mic-status">Voice Start</span>
+          <span id="mic-text">మాట్లాడండి</span>
         </button>
-        <div id="heard-output" class="heard-box">Cheppandi... (Doctor, Kirana, UPI, Call, Message, Video)</div>
+        <div id="heard-output" class="heard-box">చెప్పండి... డాక్టర్, కిరాణా, రీఛార్జ్, కాల్, మెసేజ్, వీడియో</div>
+        <div id="voice-engine-status" class="voice-status">Voice Engine Ready</div>
       </div>
 
-      <div class="domains-grid" aria-label="Voice scenario prompts">
-        <button class="voice-trigger-btn" onclick="processUtterance('Doctor appointment book chey bagaledhu mandulu techuko')">
-          🩺 Doctor & Hospital
+      <div class="domains-grid">
+        <button class="voice-trigger-btn" onclick="processUtterance('డాక్టర్ అపాయింట్‌మెంట్ బుక్ చెయ్ బాగోలేదు మందులు తీసుకురా')">
+          🩺 డాక్టర్ & ఆసుపత్రి
         </button>
-        <button class="voice-trigger-btn" onclick="processUtterance('Kirana shop lo biyyam pappu daily needs kavali')">
-          🛒 Kirana & Daily Needs
+        <button class="voice-trigger-btn" onclick="processUtterance('కిరాణా షాపులో బియ్యం పప్పు నిత్యావసరాలు కావాలి')">
+          🛒 కిరాణా & నిత్యావసరాలు
         </button>
-        <button class="voice-trigger-btn" onclick="processUtterance('100 rupees UPI recharge chey balance entha')">
-          💳 UPI & Recharge
+        <button class="voice-trigger-btn" onclick="processUtterance('వంద రూపాయల రీఛార్జ్ చెయ్ బ్యాలెన్స్ ఎంత')">
+          💳 యూపీఐ & రీఛార్జ్
         </button>
-        <button class="voice-trigger-btn" onclick="processUtterance('Pillalaki phone call voice message video call chey')">
-          📞 Call / Msg / Video
+        <button class="voice-trigger-btn" onclick="processUtterance('పిల్లలకు ఫోన్ కాల్ వాయిస్ మెసేజ్ వీడియో కాల్ చెయ్')">
+          📞 కాల్ / మెసేజ్ / వీడియో
         </button>
       </div>
     </section>
 
-    <!-- VOICE CONFIRMATION SCREEN -->
+    <!-- CONFIRMATION SCREEN -->
     <section id="view-confirm" class="card hidden">
-      <h2 class="title-lg">Voice Confirmation</h2>
+      <h2 id="confirm-heading" class="title-lg">నిర్ధారించండి</h2>
       <p id="confirm-prompt" class="subtitle"></p>
       <div id="confirm-meta" class="detail-box"></div>
 
       <div class="btn-row">
-        <button class="btn-yes" onclick="resolveConfirmation(true)">YES (Avunu / Haan)</button>
-        <button class="btn-no" onclick="resolveConfirmation(false)">NO (Vaddu / Nahi)</button>
+        <button class="btn-yes" onclick="resolveConfirmation(true)">YES (అవును)</button>
+        <button class="btn-no" onclick="resolveConfirmation(false)">NO (వద్దు)</button>
       </div>
 
-      <button class="btn-primary" onclick="listenOnce('confirm')">
-        🎙️ Say "Yes" or "No" by Voice
-      </button>
+      <button class="btn-secondary" onclick="replayVoice()">🔊 మళ్ళీ వినండి (Repeat Voice)</button>
+      <button class="btn-primary" onclick="listenOnce('confirm')">🎙️ గొంతుతో అవును / వద్దు చెప్పండి</button>
     </section>
 
     <!-- RESULT SCREEN -->
     <section id="view-result" class="hidden">
       <div class="result-box">
         <div class="tick">✓</div>
-        <div id="result-headline" class="title-lg" style="color: var(--success);">Ayipoyindi!</div>
+        <div id="result-headline" class="title-lg" style="color: var(--success);">అయిపోయింది!</div>
         <p id="result-summary" class="subtitle"></p>
         <div id="result-log" class="detail-box"></div>
-        <button class="btn-primary" onclick="returnHome()">🎙️ Inkoti Cheppali (Home)</button>
+        <button class="btn-primary" onclick="returnHome()">🎙️ మళ్ళీ మాట్లాడండి</button>
       </div>
     </section>
   </main>
 
   <script>
-    let handsFreeMode = true;
+    let activeLang = "te-IN";
     let pendingTask = null;
+    let lastSpokenText = "";
     let demoWallet = 1250;
+    let availableVoices = [];
 
-    // Candidate recognition locales covering Indian languages, regional accents & English
-    const candidateLangs = ["te-IN", "hi-IN", "ta-IN", "kn-IN", "ml-IN", "mr-IN", "bn-IN", "en-IN"];
-    let langCursor = 0;
-
-    function speakAndMaybeListen(text, nextMode = null) {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = candidateLangs[langCursor] || "en-IN";
-        utter.rate = 0.9;
-        utter.onend = () => {
-          if (nextMode && handsFreeMode) {
-            setTimeout(() => listenOnce(nextMode), 350);
-          }
-        };
-        window.speechSynthesis.speak(utter);
-        return;
+    const localeUI = {
+      "te-IN": {
+        title: "స్పష్టంగా మాట్లాడండి, నేను సహాయం చేస్తాను",
+        sub: "ఆసుపత్రి, కిరాణా, యూపీఐ రీఛార్జ్, ఫోన్ కాల్, వాయిస్ మెసేజ్, వీడియో కాల్ — అన్నీ మాటలతోనే.",
+        mic: "మాట్లాడండి",
+        idle: "చెప్పండి... డాక్టర్, కిరాణా, రీఛార్జ్, కాల్, మెసేజ్, వీడియో",
+        confirmHeading: "నిర్ధారించండి",
+        done: "అయిపోయింది!",
+        rate: 0.85
+      },
+      "hi-IN": {
+        title: "स्पष्ट बोलिए, मैं मदद करूँगी",
+        sub: "अस्पताल, किराना, UPI रिचार्ज, फ़ोन कॉल, वॉइस मैसेज, वीडियो कॉल — सब आवाज़ से।",
+        mic: "बोलिए",
+        idle: "बोलिए... डॉक्टर, किराना, रिचार्ज, कॉल, मैसेज, वीडियो",
+        confirmHeading: "पुष्टि करें",
+        done: "हो गया!",
+        rate: 0.88
+      },
+      "ta-IN": {
+        title: "தெளிவாகப் பேசுங்கள், நான் உதவுகிறேன்",
+        sub: "மருத்துவமனை, மளிகை, ரீசார்ஜ், அழைப்பு, குரல் செய்தி, வீடியோ — அனைத்தும் குரலில்.",
+        mic: "பேசுங்கள்",
+        idle: "சொல்லுங்கள்... மருத்துவர், மளிகை, ரீசார்ஜ், அழைப்பு",
+        confirmHeading: "உறுதி செய்யவும்",
+        done: "முடிந்தது!",
+        rate: 0.88
+      },
+      "kn-IN": {
+        title: "ಸ್ಪಷ್ಟವಾಗಿ ಮಾತನಾಡಿ, ನಾನು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ",
+        sub: "ಆಸ್ಪತ್ರೆ, ಕಿರಾಣಿ, ರಿಚಾರ್ಜ್, ಕರೆ, ವಾಯ್ಸ್ ಮೆಸೇಜ್, ವಿಡಿಯೋ ಕರೆ — ಧ್ವನಿಯ ಮೂಲಕವೇ.",
+        mic: "ಮಾತನಾಡಿ",
+        idle: "ಹೇಳಿ... ವೈದ್ಯರು, ಕಿರಾಣಿ, ರಿಚಾರ್ಜ್, ಕರೆ, ವಿಡಿಯೋ",
+        confirmHeading: "ದೃಢಪಡಿಸಿ",
+        done: "ಆಯಿತು!",
+        rate: 0.88
+      },
+      "ml-IN": {
+        title: "വ്യക്തമായി സംസാരിക്കൂ, ഞാൻ സഹായിക്കാം",
+        sub: "ആശുപത്രി, പലചരക്ക്, റീചാർജ്, കോൾ, വോയ്സ് മെസ്സേജ്, വീഡിയോ — ശബ്ദത്തിലൂടെ മാത്രം.",
+        mic: "സംസാരിക്കൂ",
+        idle: "പറയൂ... ഡോക്ടർ, പലചരക്ക്, റീചാർജ്, കോൾ",
+        confirmHeading: "സ്ഥിരീകരിക്കുക",
+        done: "പൂർത്തിയായി!",
+        rate: 0.88
+      },
+      "mr-IN": {
+        title: "स्पष्ट बोला, मी मदत करेन",
+        sub: "रुग्णालय, किराणा, रिचार्ज, कॉल, व्हॉइस मेसेज, व्हिडिओ कॉल — सर्व आवाजाने.",
+        mic: "बोला",
+        idle: "सांगा... डॉक्टर, किराणा, रिचार्ज, कॉल, व्हिडिओ",
+        confirmHeading: "खात्री करा",
+        done: "पूर्ण झाले!",
+        rate: 0.88
+      },
+      "bn-IN": {
+        title: "পরিষ্কার করে বলুন, আমি সাহায্য করছি",
+        sub: "হাসপাতাল, মুদি, রিচার্জ, কল, ভয়েস মেসেজ, ভিডিও কল — সবই কণ্ঠস্বরে।",
+        mic: "বলুন",
+        idle: "বলুন... ডাক্তার, মুদি, রিচার্জ, কল, ভিডিও",
+        confirmHeading: "নিশ্চিত করুন",
+        done: "হয়ে গেছে!",
+        rate: 0.88
+      },
+      "en-IN": {
+        title: "Speak clearly, Vaani is here to help",
+        sub: "Doctor, kirana daily needs, UPI/recharge, call, voice message, video call — all by voice.",
+        mic: "Tap to Speak",
+        idle: "Say... Doctor, Kirana, Recharge, Call, Message, Video",
+        confirmHeading: "Please Confirm",
+        done: "Done!",
+        rate: 0.92
       }
-      if (nextMode && handsFreeMode) {
-        setTimeout(() => listenOnce(nextMode), 350);
+    };
+
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      updateVoiceStatus();
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    // Choose the clearest, most natural voice available for the selected language
+    function pickNaturalVoice(langCode) {
+      if (!availableVoices.length) return null;
+      const prefix = langCode.split("-")[0].toLowerCase();
+      const matching = availableVoices.filter((v) => v.lang.toLowerCase().startsWith(prefix));
+      if (!matching.length) return null;
+
+      // Prefer natural / neural / Google / Microsoft voices over robotic defaults
+      const preferred = matching.find((v) =>
+        /natural|neural|google|microsoft|wavenet|samantha|lekha|veena|rishi/i.test(v.name)
+      );
+      return preferred || matching[0];
+    }
+
+    function updateVoiceStatus() {
+      const voice = pickNaturalVoice(activeLang);
+      const el = document.getElementById("voice-engine-status");
+      if (!el) return;
+      if (voice) {
+        el.textContent = `Voice: ${voice.name} (${voice.lang})`;
+      } else {
+        el.textContent = `System Voice Fallback (${activeLang}) + Clear Text`;
       }
     }
 
-    function toggleHandsFree() {
-      handsFreeMode = !handsFreeMode;
-      const btn = document.getElementById("handsfree-toggle");
-      btn.textContent = handsFreeMode ? "Hands-Free Voice: ON" : "Hands-Free Voice: OFF";
-      btn.classList.toggle("active", handsFreeMode);
+    function onLanguageChange() {
+      activeLang = document.getElementById("lang-select").value;
+      const ui = localeUI[activeLang] || localeUI["en-IN"];
+      document.getElementById("home-title").textContent = ui.title;
+      document.getElementById("home-sub").textContent = ui.sub;
+      document.getElementById("mic-text").textContent = ui.mic;
+      document.getElementById("heard-output").textContent = ui.idle;
+      document.getElementById("confirm-heading").textContent = ui.confirmHeading;
+      document.getElementById("result-headline").textContent = ui.done;
+      updateVoiceStatus();
+    }
+
+    // Gentle audio cue when browser lacks native speechSynthesis for a language
+    function playSoftCue() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      lastSpokenText = text;
+      if (!("speechSynthesis" in window)) {
+        playSoftCue();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const ui = localeUI[activeLang] || localeUI["en-IN"];
+      const utter = new SpeechSynthesisUtterance(text);
+      const chosenVoice = pickNaturalVoice(activeLang);
+
+      utter.lang = chosenVoice ? chosenVoice.lang : activeLang;
+      if (chosenVoice) utter.voice = chosenVoice;
+      utter.rate = ui.rate;
+      utter.pitch = 1.0;
+
+      utter.onerror = () => playSoftCue();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function replayVoice() {
+      if (lastSpokenText) speakText(lastSpokenText);
     }
 
     function showView(id) {
@@ -358,218 +516,110 @@
 
     function returnHome() {
       pendingTask = null;
-      document.getElementById("heard-output").textContent = "Cheppandi... (Next voice command ready)";
+      const ui = localeUI[activeLang] || localeUI["en-IN"];
+      document.getElementById("heard-output").textContent = ui.idle;
       showView("view-home");
-      if (handsFreeMode) {
-        setTimeout(() => listenOnce("command"), 300);
-      }
     }
 
-    // Accent/slang/phonetic-friendly intent detector across all daily problems
+    // Multi-language, phonetic & slang intent matching across daily needs
     function detectIntent(rawText) {
       const t = (rawText || "").toLowerCase().trim();
-
-      const hasAny = (patterns) => patterns.some((p) => t.includes(p));
+      const hasAny = (list) => list.some((k) => t.includes(k));
 
       // 1. Doctor / Hospital / Health / Medicines
       if (
         hasAny([
-          "doctor", "dr", "hospital", "aaspatri", "aspataal", "aspatal",
-          "token", "appointment", "book", "bagaledhu", "bagoledu", "jwaram",
-          "fever", "mandulu", "medicine", "dawai", "tablet", "checkup", "vellali", "padha"
+          "doctor", "dr", "hospital", "aaspatri", "aspataal", "aspatal", "ఆసుపత్రి", "డాక్టర్",
+          "token", "appointment", "book", "bagaledhu", "bagoledu", "బాగోలేదు", "బాగలేదు",
+          "jwaram", "fever", "జ్వరం", "mandulu", "మందులు", "medicine", "dawai", "tablet", "vellali", "padha"
         ])
       ) {
-        const wantsMeds = hasAny(["mandulu", "medicine", "dawai", "tablet"]);
+        const meds = hasAny(["mandulu", "మందులు", "medicine", "dawai", "tablet"]);
         return {
           domain: "Hospital & Doctor Care",
-          action: wantsMeds
-            ? "Book doctor token & arrange prescribed medicines"
-            : "Book doctor appointment token & hospital visit assistance",
-          spokenConfirm:
-            "Meeku doctor appointment token book chesi hospital sahayam cheyamantara? Yes leda Avunu anandi.",
-          logDetail:
-            "Flow: Doctor Token + Hospital Visit + Medicine Check (Voice-assisted, no typing)."
+          action: meds
+            ? "Book doctor token & arrange medicines"
+            : "Book doctor appointment token & hospital visit help",
+          spokenPrompt:
+            activeLang === "te-IN"
+              ? "మీకు డాక్టర్ అపాయింట్‌మెంట్ టోకెన్ బుక్ చేసి ఆసుపత్రి సహాయం చేయాలా? అవును అని చెప్పండి."
+              : activeLang === "hi-IN"
+              ? "क्या मैं आपके लिए डॉक्टर अपॉइंटमेंट टोकन और अस्पताल सहायता बुक करूँ? हाँ बोलें।"
+              : "Book doctor appointment token and hospital help? Say Yes to confirm.",
+          log: "Domain: Hospital & Doctor | Voice-only booking flow (Zero typing)."
         };
       }
 
       // 2. Kirana & Daily Needs
       if (
         hasAny([
-          "kirana", "grocery", "samanlu", "ration", "biyyam", "rice", "chawal",
-          "pappu", "dal", "oil", "nune", "paalu", "milk", "daily", "needs", "shop", "order"
+          "kirana", "కిరాణా", "grocery", "samanlu", "సరుకులు", "నిత్యావసరాలు", "biyyam", "బియ్యం",
+          "pappu", "పప్పు", "rice", "chawal", "dal", "oil", "నూనె", "paalu", "పాలు", "daily", "needs", "shop"
         ])
       ) {
         return {
           domain: "Kirana & Daily Needs",
-          action: "Prepare & confirm daily kirana essentials order",
-          spokenConfirm:
-            "Mee kirana daily needs list confirm chesi order pettamantara? Yes leda Avunu anandi.",
-          logDetail:
-            "Flow: Daily Kirana Essentials Voice List + Confirmation + Local Store/Family Alert."
+          action: "Confirm daily kirana essentials list",
+          spokenPrompt:
+            activeLang === "te-IN"
+              ? "మీ కిరాణా నిత్యావసరాల జాబితా నిర్ధారించి ఆర్డర్ సిద్ధం చేయాలా? అవును అనండి."
+              : activeLang === "hi-IN"
+              ? "क्या मैं आपकी किराना ज़रूरी चीज़ों की सूची पक्की करूँ? हाँ बोलें।"
+              : "Confirm your daily kirana essentials list? Say Yes to confirm.",
+          log: "Domain: Kirana & Daily Needs | Voice item confirmation + family/store alert."
         };
       }
 
       // 3. UPI, Recharge & Balance
       if (
         hasAny([
-          "upi", "recharge", "pay", "payment", "dabbu", "money", "paisa", "paise",
-          "pampu", "send", "balance", "entha", "kitna", "bill", "current"
+          "upi", "యూపీఐ", "recharge", "రీఛార్జ్", "pay", "payment", "dabbu", "డబ్బు",
+          "money", "paisa", "paise", "pampu", "balance", "బ్యాలెన్స్", "entha", "ఎంత", "bill", "బిల్లు"
         ])
       ) {
         const numMatch = t.match(/\d+/);
         const amount = numMatch ? Math.max(10, parseInt(numMatch[0], 10)) : 100;
-        const isBalance = hasAny(["balance", "entha", "kitna"]) && !numMatch;
+        const isBalance = hasAny(["balance", "బ్యాలెన్స్", "entha", "ఎంత"]) && !numMatch;
 
         if (isBalance) {
           return {
             domain: "UPI Balance Check",
-            action: `Check voice balance (Demo ₹${demoWallet})`,
-            spokenConfirm: `Mee demo balance ₹${demoWallet} cheppamantara? Yes anandi.`,
-            logDetail: `Flow: Voice Balance Readout — Current Demo Balance: ₹${demoWallet}.`
+            action: `Read current balance (Demo ₹${demoWallet})`,
+            spokenPrompt:
+              activeLang === "te-IN"
+                ? `మీ ప్రస్తుత బ్యాలెన్స్ ${demoWallet} రూపాయలు. చెప్పాలా? అవును అనండి.`
+                : activeLang === "hi-IN"
+                ? `आपका बैलेंस ${demoWallet} रुपये है। क्या मैं बताऊँ? हाँ बोलें।`
+                : `Your balance is ${demoWallet} rupees. Say Yes to confirm.`,
+            log: `Domain: UPI Balance | Current Demo Balance: ₹${demoWallet}.`
           };
         }
 
         return {
           domain: "UPI & Recharge",
-          action: `Process ₹${amount} voice-confirmed UPI/recharge`,
+          action: `Process ₹${amount} voice-confirmed payment`,
           amount,
-          spokenConfirm: `₹${amount} payment cheyala? Thappu jaragakunda Yes anandi.`,
-          logDetail: `Flow: ₹${amount} Voice Payment + Confirmation + Family Safety SMS Alert.`
+          spokenPrompt:
+            activeLang === "te-IN"
+              ? `${amount} రూపాయల చెల్లింపు చేయాలా? తప్పు జరగకుండా అవును అనండి.`
+              : activeLang === "hi-IN"
+              ? `क्या ${amount} रुपये का भुगतान करूँ? पक्का करने के लिए हाँ बोलें।`
+              : `Proceed with ${amount} rupees payment? Say Yes to confirm.`,
+          log: `Domain: UPI & Recharge | Amount: ₹${amount} | Voice confirmation + Family SMS.`
         };
       }
 
       // 4. Phone Calls, Voice Messages & Video Calls
       if (
         hasAny([
-          "call", "phone", "ring", "dial", "voice message", "message", "msg",
-          "video", "video call", "pillalu", "amma", "nanna", "family", "matladali"
+          "call", "కాల్", "phone", "ఫోన్", "voice message", "వాయిస్", "message", "మెసేజ్",
+          "video", "వీడియో", "pillalu", "పిల్లలు", "amma", "అమ్మ", "nanna", "నాన్న", "family"
         ])
       ) {
-        const channel = hasAny(["video"])
+        const modeName = hasAny(["video", "వీడియో"])
           ? "Video Call"
-          : hasAny(["message", "msg", "voice"])
+          : hasAny(["message", "మెసేజ్", "voice", "వాయిస్"])
           ? "Voice Message"
           : "Phone Call";
 
-        return {
-          domain: `Communication (${channel})`,
-          action: `Start ${channel} with trusted family contact`,
-          spokenConfirm: `Family ki ${channel} start cheyamantara? Yes anandi.`,
-          logDetail: `Flow: Hands-Free ${channel} Initiation + Voice Status Feedback.`
-        };
-      }
-
-      // 5. Universal catch-all so ANY slang/accent/unknown utterance still works smoothly
-      return {
-        domain: "Universal Voice Assistance",
-        action: `Handle voice request: "${rawText}"`,
-        spokenConfirm: `Meeru "${rawText}" ani chepparu. Ee pani proceed cheyamantara? Yes anandi.`,
-        logDetail: `Flow: Universal Accent/Language Fallback — Captured "${rawText}" via voice.`
-      };
-    }
-
-    function processUtterance(spokenText) {
-      const cleanText = (spokenText || "").trim() || "Doctor appointment book chey";
-      document.getElementById("heard-output").textContent = `Heard: "${cleanText}"`;
-
-      const task = detectIntent(cleanText);
-      pendingTask = task;
-
-      document.getElementById("confirm-prompt").textContent = task.spokenConfirm;
-      document.getElementById("confirm-meta").textContent =
-        `Detected Domain: ${task.domain}\nPlanned Action: ${task.action}`;
-
-      showView("view-confirm");
-      speakAndMaybeListen(task.spokenConfirm, "confirm");
-    }
-
-    function resolveConfirmation(approved) {
-      if (!pendingTask) {
-        returnHome();
-        return;
-      }
-
-      if (!approved) {
-        const cancelMsg = "Sare, cancel chesam. Emi action jaragaledu.";
-        speakAndMaybeListen(cancelMsg, null);
-        returnHome();
-        return;
-      }
-
-      if (pendingTask.amount) {
-        demoWallet = Math.max(0, demoWallet - pendingTask.amount);
-      }
-
-      const headline = "Ayipoyindi!";
-      const summary = `${pendingTask.domain} — ${pendingTask.action} పూర్తయింది.`;
-      const logText = `${pendingTask.logDetail}\nDemo Balance: ₹${demoWallet} | Family Alert: Sent`;
-
-      document.getElementById("result-headline").textContent = headline;
-      document.getElementById("result-summary").textContent = summary;
-      document.getElementById("result-log").textContent = logText;
-
-      showView("view-result");
-      speakAndMaybeListen(`Ayipoyindi! ${pendingTask.domain} complete ayindi.`, null);
-    }
-
-    function listenOnce(mode) {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const micBtn = document.getElementById("main-mic");
-      const micStatus = document.getElementById("mic-status");
-
-      if (!SpeechRec) {
-        if (mode === "confirm") resolveConfirmation(true);
-        else processUtterance("Doctor appointment book chey");
-        return;
-      }
-
-      const rec = new SpeechRec();
-      rec.lang = candidateLangs[langCursor % candidateLangs.length];
-      rec.interimResults = false;
-      rec.maxAlternatives = 3;
-
-      if (micBtn) micBtn.classList.add("listening");
-      if (micStatus) micStatus.textContent = "Listening...";
-
-      rec.onresult = (event) => {
-        const transcript = event.results[0][0].transcript || "";
-        if (micBtn) micBtn.classList.remove("listening");
-        if (micStatus) micStatus.textContent = "Voice Start";
-
-        if (mode === "confirm") {
-          const lower = transcript.toLowerCase();
-          const isNo = ["no", "vaddu", "vaddhu", "nahi", "cancel", "stop", "వద్దు", "नहीं"].some((w) =>
-            lower.includes(w)
-          );
-          resolveConfirmation(!isNo);
-        } else {
-          processUtterance(transcript);
-        }
-      };
-
-      rec.onerror = () => {
-        // Rotate language locale so next attempt adapts across regional accents/languages
-        langCursor = (langCursor + 1) % candidateLangs.length;
-        if (micBtn) micBtn.classList.remove("listening");
-        if (micStatus) micStatus.textContent = "Voice Start";
-        if (mode === "command") {
-          document.getElementById("heard-output").textContent =
-            "Mic retry ready — speak again or tap a domain card above.";
-        }
-      };
-
-      rec.onend = () => {
-        if (micBtn) micBtn.classList.remove("listening");
-        if (micStatus) micStatus.textContent = "Voice Start";
-      };
-
-      try {
-        rec.start();
-      } catch (e) {
-        if (micBtn) micBtn.classList.remove("listening");
-        if (micStatus) micStatus.textContent = "Voice Start";
-      }
-    }
-  </script>
-</body>
-</html>
+        
